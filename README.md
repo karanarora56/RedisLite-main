@@ -114,56 +114,66 @@ RedisLite/
 
 ### Prerequisites
 
-- GCC 16+ (or any C++20 compiler)
-- On Windows: [MSYS2](https://www.msys2.org/) with the `ucrt64` toolchain
+- CMake 3.20 or newer
+- A C++20 compiler
+- On Windows: [MSYS2](https://www.msys2.org/) with the `ucrt64` toolchain and Ninja
 
 ```powershell
-# Install MSYS2 dependencies (one time)
+# Install the Windows build tools (one time)
 C:\msys64\usr\bin\pacman.exe -S --noconfirm `
     mingw-w64-ucrt-x86_64-cmake `
-    mingw-w64-ucrt-x86_64-ninja `
-    mingw-w64-ucrt-x86_64-gtest
+    mingw-w64-ucrt-x86_64-ninja
 ```
 
-### Build the server and CLI
-
-```powershell
-$g = "C:\msys64\ucrt64\bin\g++.exe"
-
-# Server
-& $g -std=c++20 -O2 -I src src/main.cpp -lws2_32 -o redis-lite-server.exe
-
-# CLI client
-& $g -std=c++20 -O2 -I src client/cli.cpp -lws2_32 -o redis-lite-cli.exe
-```
-
-### Build and run all tests
-
-```powershell
-$g   = "C:\msys64\ucrt64\bin\g++.exe"
-$inc = "C:\msys64\ucrt64\include"
-$lib = "C:\msys64\ucrt64\lib"
-
-$tests = @("test_eviction","test_shard","test_cache","test_protocol","test_expiry","test_persistence")
-foreach ($t in $tests) {
-    & $g -std=c++20 -I src -I tests -I $inc tests/$t.cpp -L $lib -lgtest -lgtest_main -lpthread -o $t.exe
-    cmd /c "$t.exe --gtest_color=no"
-}
-
-# Server tests need ws2_32
-& $g -std=c++20 -I src -I tests -I $inc tests/test_server.cpp -L $lib -lgtest -lgtest_main -lpthread -lws2_32 -o test_server.exe
-cmd /c "test_server.exe --gtest_color=no"
-```
-
-### Build with CMake (optional)
+### Configure and compile
 
 ```powershell
 cmake -S . -B build -G Ninja `
-      -DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe `
-      -DCMAKE_PREFIX_PATH=C:/msys64/ucrt64 `
-      -DCMAKE_BUILD_TYPE=Release
-
+    -DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe `
+    -DCMAKE_BUILD_TYPE=Release
 cmake --build build
+```
+
+On Linux or macOS, the same commands work with your preferred generator and installed C++20 compiler:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+### Run the server and CLI
+
+Start the server in one terminal:
+
+```powershell
+.\build\redis-lite-server.exe
+```
+
+By default, it listens on port `6379`. You can supply a port, snapshot filename, cache capacity, and shard count:
+
+```powershell
+.\build\redis-lite-server.exe 7000 mysnap.rdb 50000 8
+```
+
+In another terminal, launch the CLI and enter commands such as `PING`, `SET key value`, or `GET key`:
+
+```powershell
+.\build\redis-lite-cli.exe
+```
+
+For Linux or macOS, use `./build/redis-lite-server` and `./build/redis-lite-cli` instead. Stop the server with Ctrl-C; it saves the cache snapshot before exiting.
+
+### Build and run the tests (optional)
+
+Install GoogleTest first (on Windows/MSYS2: `mingw-w64-ucrt-x86_64-gtest`), then configure with tests enabled:
+
+```powershell
+cmake -S . -B build -G Ninja `
+    -DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe `
+    -DCMAKE_PREFIX_PATH=C:/msys64/ucrt64 `
+    -DREDISLITE_BUILD_TESTS=ON
+cmake --build build
+ctest --test-dir build --output-on-failure
 ```
 
 ---

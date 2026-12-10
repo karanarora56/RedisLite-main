@@ -31,4 +31,5 @@ CMakeUserPresets.json
 
 # Scratch / temp output files
 *.txt
+!CMakeLists.txt
 !benchmarks/**/*.txt
