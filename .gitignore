@@ -1,0 +1,34 @@
+# Build output — entirely generated, never commit
+build/
+build*/
+out/
+out*/
+
+# CMake user-specific files
+CMakeUserPresets.json
+
+# Compiled object files
+*.o
+*.obj
+
+# Binaries
+*.exe
+*.out
+*.dll
+*.so
+*.dylib
+
+# IDE folders
+.vscode/
+.idea/
+*.user
+
+# Compiler output
+*.d
+
+# Runtime artifacts
+*.rdb
+
+# Scratch / temp output files
+*.txt
+!benchmarks/**/*.txt
